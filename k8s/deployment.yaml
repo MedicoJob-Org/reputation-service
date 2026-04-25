@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reputation-service
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: reputation-service
+  template:
+    metadata:
+      labels:
+        app: reputation-service
+    spec:
+      containers:
+      - name: reputation-service
+        image: ghcr.io/your-org/reputation-service:latest
+        ports:
+        - containerPort: 5006
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 5006
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: reputation-service
+spec:
+  selector:
+    app: reputation-service
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 5006
